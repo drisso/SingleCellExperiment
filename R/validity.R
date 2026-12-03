@@ -2,9 +2,6 @@
 .sce_validity <- function(object) {
     msg <- NULL
 
-    if (nrow(int_elementMetadata(object))!=nrow(object)) {
-        msg <- c(msg, "'nrow' of 'int_elementMetadata' not equal to 'nrow(object)'")
-    }
     if (nrow(int_colData(object))!=ncol(object)) {
         msg <- c(msg, "'nrow' of 'int_colData' not equal to 'ncol(object)'")
     }

@@ -96,8 +96,9 @@ test_that("internal functions work correctly", {
     int_elementMetadata(sce)$whee <- rextra
     expect_equal(rextra, int_elementMetadata(sce)$whee)
     int_elementMetadata(sce) <- int_elementMetadata(sce)[1:5,]
-    expect_error(validObject(sce), "'nrow' of 'int_elementMetadata' not equal to 'nrow(object)'", fixed=TRUE)
+    expect_error(validObject(sce), "int_elementMetadata", fixed=TRUE)
 
+    sce <- SingleCellExperiment(assay=u)
     cextra <- rnorm(ncells)
     int_colData(sce)$stuff <- cextra
     expect_equal(cextra, int_colData(sce)$stuff)
