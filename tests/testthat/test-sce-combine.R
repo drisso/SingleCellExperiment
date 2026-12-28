@@ -3,6 +3,27 @@
 
 sce <- loaded
 
+test_that("combined objects have one version and a removable main experiment name", {
+    x <- SingleCellExperiment(list(counts=matrix(1:4, 2)), mainExpName="first")
+    y <- x
+    mainExpName(y) <- "second"
+    int_metadata(x)$batch <- "A"
+    int_metadata(y)$batch <- "B"
+    int_metadata(x)$mainExpNameHistory <- c("old", "older")
+
+    for (out in list(cbind(x, y), rbind(x, y), combineCols(x, y, use.names=FALSE))) {
+        internal <- int_metadata(out)
+        expect_identical(sum(names(internal) == "version"), 1L)
+        expect_identical(objectVersion(out), objectVersion(x))
+        expect_identical(internal[names(internal) == "batch"], list(batch="A", batch="B"))
+        expect_identical(mainExpName(out), "first")
+        mainExpName(out) <- NULL
+        expect_null(mainExpName(out))
+        expect_identical(int_metadata(out)$mainExpNameHistory, c("old", "older"))
+        expect_true(validObject(out, test=TRUE))
+    }
+})
+
 test_that("rbind works correctly in the basic case", {
     shuffled <- sample(nrow(v))
     sce.alt <- sce[shuffled,]

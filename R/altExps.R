@@ -366,7 +366,7 @@ setReplaceMethod("altExp", c("SingleCellExperiment", "character"), function(x, e
 
 #' @export
 setMethod("mainExpName", "SingleCellExperiment", function(x) {
-    int_metadata(x)$mainExpName
+    int_metadata(x)[["mainExpName"]]
 })
 
 #' @export
