@@ -138,7 +138,7 @@ setMethod("cbind", "SingleCellExperiment", function(..., deparse.level=1) {
 
     args <- list(...)
     args <- lapply(args, updateObject)
-    int_m <- do.call(c, unname(lapply(args, int_metadata)))
+    int_m <- .combine_int_metadata(args)
 
     tryCatch({
         int_cd <- do.call(rbind, lapply(args, int_colData))
@@ -176,7 +176,7 @@ setMethod("rbind", "SingleCellExperiment", function(..., deparse.level=1) {
 
     args <- list(...)
     args <- lapply(args, updateObject)
-    int_m <- do.call(c, unname(lapply(args, int_metadata)))
+    int_m <- .combine_int_metadata(args)
 
     tryCatch({
         int_em <- do.call(rbind, lapply(args, int_elementMetadata))
@@ -202,6 +202,15 @@ setMethod("rbind", "SingleCellExperiment", function(..., deparse.level=1) {
         int_metadata=int_m, check=FALSE)
 })
 
+.combine_int_metadata <- function(args) {
+    combined <- do.call(c, unname(lapply(args, int_metadata)))
+    # Keep the first value seen by each getter, so clearing mainExpName
+    # cannot expose a name from another input.
+    keys <- names(combined)
+    single <- keys %in% c("version", "mainExpName")
+    combined[!(single & duplicated(keys))]
+}
+
 #' @importFrom SummarizedExperiment SummarizedExperiment
 .create_shell_coldata <- function(x) {
     SummarizedExperiment(colData=int_colData(x))
@@ -225,7 +234,7 @@ setMethod("combineCols", "SingleCellExperiment", function(x, ..., delayed=TRUE, 
 
     args <- list(x, ...)
     args <- lapply(args, updateObject)
-    new.int_m <- do.call(c, unname(lapply(args, int_metadata)))
+    new.int_m <- .combine_int_metadata(args)
 
     # Merging everything but the alternative experiments and reduced dimensions.
     all.int_cd <- all.int_ed <- all.altexp <- all.reddim <- all.colp <- all.rowp <- vector("list", length(args))

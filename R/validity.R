@@ -30,7 +30,7 @@
         }
     }
 
-    main.name <- int_metadata(object)$mainExpName
+    main.name <- mainExpName(object)
     if (!is.null(main.name) && !isSingleString(main.name)) {
         msg <- c(msg, "'mainExpName' should return NULL or a single non-NA string")
     }
